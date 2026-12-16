@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carta a los Reyes 2027</title>
+<meta name="claude:search" content="Carta a los Reyes Magos en un sobre lacrado bajo un cielo de noche con camellos. Empieza con una intro enigmática de tráiler de cine; para abrirla hay que acertar dos contraseñas con pista, superar un captcha de broma y un selfie de verificación facial de broma. Al final se rompe el lacre y aparece la lista de regalos escrita a mano en papel de correo aéreo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&family=Caveat:wght@600;700&family=Cinzel:wght@600;700&display=swap">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{
+  --night:#153F74;--deep:#0c2448;--sand:#ecd3a4;--paper:#f6ead2;--red:#c8372d;--redt:#a82a21;
+  --gold:#f2c45a;--mute:#585858;
+  --hand:'Caveat',cursive;--cond:'Barlow Condensed',system-ui,sans-serif;--sans:'Barlow',system-ui,sans-serif;
+  --film:'Cinzel',Georgia,serif;
+  --dh:140px; /* alto de las dunas */
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--deep);color-scheme:dark}
+body{margin:0;min-height:100vh;font-family:var(--sans);color:var(--sand);overflow-x:hidden}
+
+/* ---------- Cielo de fondo (decorativo) ---------- */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:linear-gradient(180deg,#071733 0%,#0c2448 35%,#153F74 74%,#2a5791 100%)}
+.stars span{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.85;
+  animation:tw var(--t) ease-in-out var(--d) infinite alternate}
+@keyframes tw{to{opacity:.15}}
+.estrella{position:absolute;top:9vh;right:12vw;width:58px;height:58px}
+.estrella::before{content:"";position:absolute;inset:-90px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,236,180,.32),rgba(255,236,180,0) 62%)}
+.estrella svg{position:relative;width:100%;height:100%;filter:drop-shadow(0 0 8px #ffe9b0);animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12) rotate(8deg)}}
+.fugaz{position:absolute;top:13vh;left:68vw;width:140px;height:2px;border-radius:2px;opacity:0;
+  background:linear-gradient(90deg,#fff,rgba(255,255,255,0));animation:fugaz 11s linear 3s infinite}
+@keyframes fugaz{
+  0%{opacity:0;transform:translate(0,0) rotate(-19deg)}
+  2%{opacity:1}
+  9%,100%{opacity:0;transform:translate(-38vw,13vw) rotate(-19deg)}}
+.dunes{position:absolute;left:0;bottom:0;width:100%;height:var(--dh);display:block}
+.caravan{position:absolute;left:0;bottom:calc(var(--dh)*.56);width:210px;height:62px;
+  animation:walk 70s linear -24s infinite}
+@keyframes walk{from{transform:translateX(-230px)}to{transform:translateX(100vw)}}
+.caravan svg{display:block;width:100%;height:100%;overflow:visible}
+.caravan use{transform-box:fill-box;animation:bob 1.1s ease-in-out infinite alternate}
+.caravan use:nth-of-type(2){animation-delay:-.4s}
+.caravan use:nth-of-type(3){animation-delay:-.8s}
+@keyframes bob{to{transform:translateY(-2px)}}
+
+main{position:relative;z-index:1}
+
+/* Botón rojo común */
+.btn{height:50px;padding:0 22px;border:0;border-radius:12px;background:var(--red);color:#fff;cursor:pointer;
+  font:700 17px var(--cond);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 4px 0 #8f1f19}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #8f1f19}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn[aria-disabled=true]{opacity:.5;cursor:default;transform:none}
+
+/* ---------- 0. Intro de tráiler ---------- */
+.intro{display:none;position:fixed;inset:0;z-index:5;place-items:center;padding:13vh 24px;text-align:center;
+  background:radial-gradient(ellipse at center,rgba(3,8,20,.55),rgba(3,8,20,.9));outline:none;cursor:default}
+body.is-intro .intro{display:grid}
+.intro::before,.intro::after{content:"";position:absolute;left:0;right:0;height:10vh;background:#000;animation:barT .9s ease-out both}
+.intro::before{top:0}
+.intro::after{bottom:0;animation-name:barB}
+@keyframes barT{from{transform:translateY(-100%)}}
+@keyframes barB{from{transform:translateY(100%)}}
+.intro-in{position:relative;z-index:1;max-width:760px}
+.intro p{margin:0 0 18px;font:600 clamp(20px,3.4vw,30px)/1.35 var(--film);letter-spacing:.04em;color:var(--paper);
+  opacity:0;filter:blur(8px);transform:scale(1.04)}
+.intro p.on{animation:reveal 1.4s ease-out forwards}
+@keyframes reveal{to{opacity:1;filter:blur(0);transform:none}}
+.intro .q{margin-top:8px;font-size:clamp(27px,4.8vw,42px);font-weight:700;color:var(--gold)}
+.cta{margin-top:20px;visibility:hidden;opacity:0;transition:opacity .6s}
+.cta.on{visibility:visible;opacity:1}
+
+/* ---------- 1. Puerta de entrada: sobre + contraseñas ---------- */
+body.is-intro .gate{display:none}
+.gate{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 20px calc(var(--dh) + 10px);text-align:center;animation:gIn .7s ease-out}
+@keyframes gIn{from{opacity:0;transform:translateY(12px)}}
+.kicker{margin:0 0 10px;font:600 14px/1.2 var(--cond);letter-spacing:.22em;text-transform:uppercase;color:var(--sand)}
+.gate h1{margin:0 0 30px;font:700 clamp(38px,7vw,58px)/1 var(--hand);color:var(--paper);text-shadow:0 2px 18px rgba(0,0,0,.35)}
+
+.env{position:relative;width:min(340px,80vw,66vh);aspect-ratio:10/7;container-type:inline-size;margin:0 auto 26px;perspective:900px;isolation:isolate;
+  filter:drop-shadow(0 18px 22px rgba(0,0,0,.38))}
+.env>div{position:absolute}
+.e-back{inset:0;z-index:1;border-radius:6px;background:linear-gradient(#c9a970,#d6b985)}
+.e-paper{left:6%;right:6%;top:7%;height:88%;z-index:2;border-radius:4px;padding:14px 16px;text-align:left;
+  background:repeating-linear-gradient(180deg,transparent 0 46px,rgba(21,63,116,.14) 46px 47px,transparent 47px 70px),var(--paper);
+  font:700 min(21px,5vw)/1.2 var(--hand);font-size:6.2cqw;color:var(--night)}
+.e-pocket{inset:0;z-index:3;background:linear-gradient(180deg,#f0dcb3,#e6cc98);
+  clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)}
+.e-pocket::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#dfc089,#ecd6aa 50%,#dfc089);
+  clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,50% 52%,0 100%)}
+.conf{position:absolute;left:7%;bottom:12%;padding:3px 7px;border:2px solid var(--redt);border-radius:4px;transform:rotate(-8deg);
+  font:700 min(12px,2.9vw)/1.2 var(--cond);font-size:3.5cqw;letter-spacing:.14em;text-transform:uppercase;color:var(--redt);opacity:.85}
+.remite{position:absolute;right:7%;bottom:9%;font:700 min(19px,4.4vw)/1 var(--hand);font-size:5.6cqw;color:#5b4a2e}
+.e-flapsh{left:0;top:3px;width:100%;height:56%;z-index:4;background:rgba(80,55,20,.22);clip-path:polygon(0 0,100% 0,50% 100%)}
+.e-flap{left:0;top:0;width:100%;height:56%;z-index:5;transform-origin:50% 0;
+  background:linear-gradient(180deg,#eed5a5,#e0c28b);clip-path:polygon(0 0,100% 0,50% 100%)}
+.e-seal{left:50%;top:56%;width:66px;height:66px;margin:-33px 0 0 -33px;z-index:6}
+.e-seal i{position:absolute;inset:0;display:grid;place-items:center;border-radius:48% 52% 50% 50%/53% 47% 53% 47%;
+  background:radial-gradient(circle at 34% 30%,#e8665a 0,#c8372d 42%,#8f1f19 100%);
+  box-shadow:0 3px 6px rgba(0,0,0,.35),inset 0 0 0 5px rgba(0,0,0,.09)}
+.e-seal i:first-child{clip-path:polygon(0 0,54% 0,47% 28%,56% 50%,45% 73%,52% 100%,0 100%)}
+.e-seal i:last-child{clip-path:polygon(54% 0,100% 0,100% 100%,52% 100%,45% 73%,56% 50%,47% 28%)}
+.e-seal svg{width:34px;height:26px}
+.env.half .e-seal{animation:glow 1.1s ease-in-out}
+@keyframes glow{50%{filter:drop-shadow(0 0 16px #ffd98a) brightness(1.2);transform:scale(1.08)}}
+.env.no{animation:shake .5s}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+.spark{position:absolute;left:50%;top:38%;width:15px;height:15px;margin:-7.5px;z-index:7;
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:spark 1s ease-out forwards}
+@keyframes spark{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1.3) rotate(180deg);opacity:0}}
+
+.pass{width:min(400px,100%);margin:0 auto}
+.pass label{display:block;margin-bottom:10px;font:600 15px/1.2 var(--cond);letter-spacing:.16em;text-transform:uppercase;color:var(--sand)}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0;height:50px;padding:0 16px;border:2px solid rgba(236,211,164,.4);border-radius:12px;
+  background:var(--paper);color:var(--night);font:600 20px var(--sans);letter-spacing:.06em;text-align:center}
+.row input::placeholder{color:#8a8070;letter-spacing:.02em}
+.row input:focus{outline:3px solid var(--gold);outline-offset:2px}
+.hint{margin:10px 0 0;font:500 15px/1.4 var(--sans);color:var(--sand);opacity:.9}
+.msg{min-height:2.5em;width:min(400px,100%);margin:6px auto 0;font:700 23px/1.15 var(--hand);color:#ffd98a}
+.msg.pop{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:.3}}
+
+/* ---------- 2. Verificación: captcha de broma + selfie simulado ---------- */
+.veri{display:none;position:fixed;inset:0;z-index:6;place-items:center;padding:16px;
+  background:rgba(3,8,20,.72);backdrop-filter:blur(3px)}
+body.is-check .veri{display:grid}
+.vbox{width:min(420px,100%);max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);overflow:auto;padding:24px 22px 20px;
+  border-radius:16px;background:var(--paper);color:var(--night);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5);
+  animation:vIn .35s ease-out}
+@keyframes vIn{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.vbox h2{margin:0 0 6px;font:700 36px/1.05 var(--hand);color:var(--night)}
+.vbox p{margin:0;font:500 16px/1.45 var(--sans);color:#2b3a55}
+.vbox .vstat{min-height:1.3em;margin:12px 0 10px;font:700 22px/1.2 var(--hand);color:var(--night)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+
+.cap{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:14px 12px;text-align:left;
+  background:#fbf8f1;border:1px solid #d6cab2;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.chk{flex:none;position:relative;width:32px;height:32px;padding:0;border:2px solid #8b8273;border-radius:4px;background:#fff;cursor:pointer}
+.chk:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.vbox .btn:focus-visible,.vbox .chk:focus-visible{outline-color:var(--night)}
+.chk.spin{border-radius:50%;border-color:#c9d6ea;border-top-color:var(--night);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chk.ok{border-color:transparent;background:transparent;cursor:default}
+.chk.ok::after{content:"";position:absolute;left:9px;top:1px;width:10px;height:20px;border:solid #1f8a4c;border-width:0 4px 4px 0;transform:rotate(45deg)}
+.capl{flex:1;font:600 16px/1.3 var(--sans);color:#2b2b2b}
+.brand{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;font:700 13px/1 var(--cond);letter-spacing:.04em;color:var(--mute)}
+.brand svg{width:34px;height:28px}
+.brand small{font:500 11px/1.1 var(--sans);letter-spacing:0}
+
+.cam{position:relative;width:min(230px,62vw,34vh);aspect-ratio:3/4;margin:16px auto 0;border-radius:18px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 45%,#1d2433,#07090f 72%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.cam::before{content:"";position:absolute;inset:-20%;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,255,255,.05) 0 25%,transparent 0 50%) 0 0/3px 3px;animation:grain .5s steps(4) infinite}
+@keyframes grain{25%{transform:translate(1px,2px)}50%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
+.cam>*{position:absolute}
+.foto,.selfie{inset:0;width:100%;height:100%;opacity:0;transition:opacity .2s}
+.selfie{object-fit:cover;clip-path:ellipse(32% 35% at 50% 47%)}
+.vid,.snapc{inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scaleX(-1);clip-path:ellipse(32% 35% at 50% 47%)}
+.cam.real .foto,.cam.streaming .foto{display:none}
+.cam.real.shot .selfie,.cam.streaming .vid,.cam.streaming.shot .snapc{opacity:1}
+.cam.streaming.shot .vid{opacity:0}
+.oval{left:18%;right:18%;top:12%;bottom:18%;border:3px dashed rgba(255,255,255,.7);border-radius:50%;transition:border-color .3s}
+.mesh{inset:0;width:100%;height:100%}
+.mesh circle{fill:#7fe8ff;animation:dot 1.4s ease-in-out infinite alternate}
+@keyframes dot{from{opacity:.2}}
+.scan{left:22%;right:22%;top:20%;height:2px;background:linear-gradient(90deg,transparent,#7fe8ff,transparent);
+  box-shadow:0 0 8px #7fe8ff;animation:scan 1.8s ease-in-out infinite alternate}
+@keyframes scan{to{top:78%}}
+.live{top:10px;left:12px;right:12px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 12px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.live::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#ff4d4d;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.count{inset:0;display:grid;place-items:center;font:700 96px/1 var(--cond);color:#fff;text-shadow:0 0 20px rgba(0,0,0,.6)}
+.flash{inset:0;background:#fff;opacity:0;pointer-events:none}
+.cam.found .oval{border-style:solid;border-color:#6ee7a8}
+.cam.found .mesh circle{fill:#6ee7a8}
+.cam.shot .foto{opacity:1}
+.cam.shot .mesh,.cam.done .scan{display:none}
+.cam.flashing .flash{animation:flash .6s ease-out}
+@keyframes flash{from{opacity:1}}
+.ana{display:none;width:min(230px,62vw);margin:12px auto 0;text-align:left}
+.ana.on{display:block}
+.ana .bar{height:6px;border-radius:3px;background:#e4d8c0;overflow:hidden}
+.ana .bar i{display:block;width:0;height:100%;background:var(--night);transition:width 1.8s linear}
+.ana ul{margin:8px 0 0;padding:0;list-style:none;font:600 15px/1.6 var(--sans);color:#1d6b42}
+
+/* Secuencia de apertura */
+body.opening .gate>:not(.env):not(.msg){opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+body.opening .e-seal i:first-child{animation:brkL .55s ease-in forwards}
+body.opening .e-seal i:last-child{animation:brkR .55s ease-in forwards}
+@keyframes brkL{30%{transform:translate(-3px,0) rotate(-6deg)}to{transform:translate(-46px,70px) rotate(-50deg);opacity:0}}
+@keyframes brkR{30%{transform:translate(3px,0) rotate(6deg)}to{transform:translate(46px,70px) rotate(50deg);opacity:0}}
+body.opening .e-flapsh{opacity:0;transition:opacity .2s .4s}
+body.opening .e-flap{animation:flap .75s .4s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes flap{0%{transform:rotateX(0);z-index:5}49%{z-index:5}50%{z-index:1}100%{transform:rotateX(180deg);z-index:1}}
+body.opening .e-paper{animation:up .8s 1.05s cubic-bezier(.2,.75,.25,1) forwards}
+@keyframes up{to{transform:translateY(-58%)}}
+body.opening .gate{animation:gateOut .5s 1.95s ease-in forwards}
+@keyframes gateOut{to{opacity:0;transform:scale(1.08)}}
+body.open .gate{display:none}
+
+/* ---------- 3. La carta ---------- */
+html.js body:not(.open) .carta{display:none}
+html:not(.js) .intro,html:not(.js) .gate,html:not(.js) .veri,html:not(.js) .again{display:none}
+.carta{padding:7vh 18px calc(var(--dh) + 36px)}
+body.open .carta{animation:rise .7s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.98)}}
+.letter{max-width:660px;margin:0 auto;padding:9px;border-radius:8px;transform:rotate(-.5deg);
+  background:repeating-linear-gradient(135deg,var(--red) 0 16px,var(--paper) 16px 24px,var(--night) 24px 40px,var(--paper) 40px 48px);
+  box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.sheet{position:relative;padding:38px 44px 34px;border-radius:4px;background:var(--paper);color:var(--night)}
+.post{float:right;width:84px;margin:-8px -10px 10px 16px;transform:rotate(5deg)}
+.sheet .fecha{margin:0 0 6px;font:600 14px/1.2 var(--cond);letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.sheet h1{margin:0 0 12px;font:700 clamp(40px,6.5vw,54px)/1 var(--hand);color:var(--night);outline:none}
+.sheet p{margin:0 0 16px;font:600 25px/1.3 var(--hand);color:#23324d;text-wrap:pretty}
+.sheet h2{display:flex;align-items:center;gap:10px;margin:24px 0 6px;
+  font:700 15px/1.2 var(--cond);letter-spacing:.2em;text-transform:uppercase;color:var(--redt)}
+.sheet h2::after{content:"";flex:1;height:1px;background:rgba(168,42,33,.3)}
+.sheet ul{margin:0;padding:0;list-style:none}
+.sheet li{position:relative;padding:9px 0 9px 34px;border-bottom:1px dashed rgba(21,63,116,.2)}
+.sheet li:last-child{border-bottom:0}
+.sheet li::before{content:"";position:absolute;left:3px;top:16px;width:19px;height:19px;background:#d9a521;
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+body.open .sheet li{animation:ink .45s ease-out both;animation-delay:calc(.45s + var(--i,0) * .09s)}
+@keyframes ink{from{opacity:0;transform:translateX(-10px)}}
+.sheet li b{font:700 27px/1.15 var(--hand);color:var(--night)}
+.sheet li small{display:block;margin-top:3px;font:500 15px/1.4 var(--sans);color:var(--mute)}
+.tag{display:inline-block;margin-left:8px;padding:2px 7px;border:1.5px solid var(--redt);border-radius:4px;transform:rotate(-4deg);
+  vertical-align:4px;font:700 11.5px/1.2 var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--redt);white-space:nowrap}
+.sheet .nota{margin:0 0 2px;font-size:22px}
+.sheet .cierre{margin:24px 0 6px}
+.sheet .firma{margin:0;text-align:right;font:700 30px/1.1 var(--hand);color:var(--night)}
+.again{display:block;margin:26px auto 0;padding:10px 14px;border:0;background:none;cursor:pointer;
+  font:600 15px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--sand);
+  text-decoration:underline;text-underline-offset:4px}
+.again:focus-visible{outline:2px solid var(--gold);border-radius:6px}
+
+@media (max-width:560px){
+  :root{--dh:100px}
+  .estrella{top:16px;right:16px;width:38px;height:38px}
+  .estrella::before{inset:-50px}
+  .caravan{width:160px;height:47px}
+  .intro::before,.intro::after{height:8vh}
+  .sheet{padding:28px 22px 26px}
+  .post{width:62px;margin:-6px -6px 8px 12px}
+  .sheet p{font-size:23px}
+  .sheet li b{font-size:25px}
+  .sheet li{padding-left:30px}
+  .vbox{padding:20px 16px 16px}
+}
+@media (max-height:640px){
+  .gate{padding-top:20px}
+  .kicker{margin-bottom:6px}
+  .gate h1{margin-bottom:16px}
+  .env{margin-bottom:16px}
+}
+@media (max-height:500px){
+  .intro{padding:7vh 24px}
+  .intro::before,.intro::after{height:6vh}
+  .intro p{margin-bottom:8px;font-size:clamp(17px,2.6vw,22px)}
+  .intro .q{margin-top:0;font-size:clamp(22px,3.6vw,30px)}
+  .cta{margin-top:6px}
+}
+@media (max-height:500px) and (min-width:600px){
+  .vbox{width:min(620px,100%)}
+  #paneB:not([hidden]){display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-content:center;justify-items:center}
+  #paneB>*{grid-column:2}
+  #paneB>.cam{grid-column:1;grid-row:1/span 7;align-self:center;margin:0;width:min(200px,26vw,56vh)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;transition-delay:0s!important}
+  .caravan{transform:translateX(55vw)}
+  .fugaz{display:none}
+  .intro p{filter:none}
+}
+</style>
+</head>
+<body class="is-intro">
+<!-- Piezas gráficas reutilizables: camello y corona -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="camel" viewBox="0 0 100 84">
+      <g style="fill:var(--cm,#0a1830);stroke:var(--cm,#0a1830)" stroke-linecap="round">
+        <path d="M36 42 C22 47 14 40 15 25" fill="none" stroke-width="8"/>
+        <ellipse cx="12" cy="22" rx="9" ry="5.5" transform="rotate(-10 12 22)"/>
+        <ellipse cx="56" cy="46" rx="28" ry="13"/>
+        <path d="M38 42 Q50 22 63 28 Q71 32 75 43Z"/>
+        <path d="M38 54 L36 84 M46 55 L48 84 M66 55 L64 84 M74 53 L78 84" fill="none" stroke-width="5"/>
+        <path d="M83 44 Q89 50 86 59" fill="none" stroke-width="3"/>
+        <path d="M48 31 L61 31 L67 46 L42 46Z"/>
+        <circle cx="54.5" cy="24" r="5.5"/>
+      </g>
+      <path d="M49 20 L49.5 12.5 L52 16.5 L54.5 10.5 L57 16.5 L59.5 12.5 L60 20Z" style="fill:var(--cr,#ecd3a4)"/>
+    </symbol>
+    <symbol id="crown" viewBox="0 0 40 30">
+      <path d="M4 23 L2 6 L12 14 L20 2 L28 14 L38 6 L36 23Z"/>
+      <rect x="4" y="25" width="32" height="4" rx="1"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Fondo: estrellas, estrella de Oriente, estrella fugaz, dunas y los tres Reyes en camello -->
+<div class="sky" aria-hidden="true">
+  <div class="stars" id="stars"></div>
+  <div class="fugaz"></div>
+  <div class="estrella"><svg viewBox="0 0 64 64"><path d="M32 0 L37 27 L64 32 L37 37 L32 64 L27 37 L0 32 L27 27Z" fill="#fffaf0"/></svg></div>
+  <svg class="dunes" viewBox="0 0 1440 160" preserveAspectRatio="none"><path d="M0 64 C180 48 360 60 540 58 C760 56 900 42 1100 52 C1260 60 1360 54 1440 50 V160 H0Z" fill="#1d3d6c"/></svg>
+  <div class="caravan">
+    <svg viewBox="0 0 300 90">
+      <g transform="matrix(-1 0 0 1 300 0)">
+        <use href="#camel" x="8" y="6" width="96" height="80" style="--cm:#08152b;--cr:#f2c45a"/>
+        <use href="#camel" x="104" y="12" width="88" height="74" style="--cm:#08152b;--cr:#f2c45a"/>
+        <use href="#camel" x="196" y="18" width="80" height="67" style="--cm:#08152b;--cr:#f2c45a"/>
+      </g>
+    </svg>
+  </div>
+  <svg class="dunes" viewBox="0 0 1440 160" preserveAspectRatio="none"><path d="M0 112 C220 92 430 104 650 106 C880 108 1080 88 1440 102 V160 H0Z" fill="#132a4f"/></svg>
+</div>
+
+<main>
+  <!-- 0. Intro enigmática, estilo tráiler -->
+  <section class="intro" id="intro" tabindex="-1" aria-label="Presentación">
+    <div class="intro-in">
+      <p>Hay cartas que cualquiera puede abrir.</p>
+      <p>Esta no es una de ellas.</p>
+      <p class="q">Solo los indicados podrán acceder.</p>
+      <button type="button" class="btn cta" id="cta">Abrir</button>
+    </div>
+  </section>
+
+  <!-- 1. El sobre cerrado: dos contraseñas -->
+  <section class="gate" aria-labelledby="gT">
+    <p class="kicker">Correo Real de Oriente</p>
+    <h1 id="gT">Carta para Sus Majestades</h1>
+
+    <div class="env" id="env" aria-hidden="true">
+      <div class="e-back"></div>
+      <div class="e-paper">Queridos Reyes Magos:</div>
+      <div class="e-pocket"><span class="conf">Confidencial</span><span class="remite">Remite: ya sabéis quién</span></div>
+      <div class="e-flapsh"></div>
+      <div class="e-flap"></div>
+      <div class="e-seal">
+        <i><svg viewBox="0 0 40 30"><use href="#crown" fill="#f5d48a"/></svg></i>
+        <i><svg viewBox="0 0 40 30"><use href="#crown" fill="#f5d48a"/></svg></i>
+      </div>
+    </div>
+
+    <form class="pass" id="pass" autocomplete="off">
+      <label for="pw" id="pwL">Contraseña 1 de 2</label>
+      <div class="row">
+        <input id="pw" type="text" placeholder="•••" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="hint">
+        <button type="submit" class="btn">Abrir</button>
+      </div>
+      <p class="hint" id="hint">Pista: «Más guapo que un sol de…»</p>
+    </form>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- 3. La carta -->
+  <section class="carta" aria-labelledby="cT">
+    <div class="letter">
+      <article class="sheet">
+        <svg class="post" viewBox="0 0 90 110" aria-hidden="true"><rect x="4" y="4" width="82" height="102" fill="#c8372d" stroke="#f6ead2" stroke-width="6" stroke-dasharray="4 4"/><rect x="12" y="12" width="66" height="86" fill="none" stroke="#f6ead2" stroke-width="1.5"/><path d="M60 26 L62 36 L72 38 L62 40 L60 50 L58 40 L48 38 L58 36Z" fill="#fffaf0"/><use href="#camel" x="16" y="44" width="52" height="44" style="--cm:#f6ead2;--cr:#f6ead2"/><text x="45" y="94" text-anchor="middle" fill="#f6ead2" style="font:700 10px var(--cond)">Correo de Oriente</text></svg>
+        <p class="fecha">Reyes 2027</p>
+        <h1 id="cT" tabindex="-1">Queridos Reyes Magos:</h1>
+        <p>Este año me he portado bien (casi siempre), así que estas son algunas cosillas que me vendrían bien:</p>
+
+        <h2>Para el coche</h2>
+        <ul>
+          <li><b>Escobillas del limpiaparabrisas</b></li>
+          <li><b>La «tela del embrague»</b><small>En la tienda: funda o fuelle de la palanca de cambios.</small></li>
+          <li><b>La parrilla de encima de la radio</b><small>La de plástico. Está rota y suena cuando el coche vibra.</small></li>
+          <li><b>Cartoneras de las puertas</b><span class="tag">Si cabe</span><small>Están un poco rayadas.</small></li>
+        </ul>
+
+        <h2>Para mí</h2>
+        <ul>
+          <li><b>Una pala de pádel</b><span class="tag">Quizás</span></li>
+          <li><b>Pantalones para el trabajo</b></li>
+          <li><b>Un pantalón cortavientos para la moto</b><small>O algo parecido que me quite el frío y sea fácil de poner y quitar.</small></li>
+          <li><b>Zapatos para el trabajo</b><small>Que queden serios. Náuticos valen, aunque no me encantan; si no, algo parecido.</small></li>
+          <li><b>Zapatillas de estilo skater</b><small>Anchas y gorditas, como las DC o Quiksilver que tenía de pequeño. Valen diseños antiguos o nuevos, de esas marcas o de otras.</small></li>
+          <li><b>Zapatillas tipo bota, estilo Jordan</b><small>Blancas o de otro color. No tienen por qué ser Jordan: me gusta ese estilo.</small></li>
+          <li><b>Un ratón nuevo para el ordenador</b><span class="tag">Si cabe</span><small>El mío va bien, pero la rueda a veces no responde.</small></li>
+        </ul>
+
+        <h2>Regalos facilitos</h2>
+        <p class="nota">Para no quebraros la cabeza:</p>
+        <ul>
+          <li><b>Una moto nueva, bien chula</b></li>
+          <li><b>Una tabla de surf bien bacana</b></li>
+          <li><b>Un viaje en crucero</b></li>
+        </ul>
+
+        <p class="cierre">Gracias, Majestades. Os dejaré turrón y agua para los camellos.</p>
+        <p class="firma">Ya sabéis quién</p>
+      </article>
+    </div>
+    <button class="again" id="again" type="button">Volver a cerrar el sobre</button>
+  </section>
+</main>
+
+<!-- 2. Verificación entre la primera y la segunda contraseña (nada se graba ni se envía: no usa la cámara) -->
+<div class="veri" id="veri" role="dialog" aria-modal="true" aria-labelledby="vT">
+  <div class="vbox">
+    <div class="pane" id="paneA">
+      <h2 id="vT">¡Alto ahí, Majestad!</h2>
+      <p>La primera era fácil. ¿De verdad creías que bastaba con eso?</p>
+      <div class="cap">
+        <button type="button" class="chk" id="chk" role="checkbox" aria-checked="false" aria-labelledby="chkL"></button>
+        <span class="capl" id="chkL">No soy un paje con disfraz</span>
+        <span class="brand" aria-hidden="true"><svg viewBox="0 0 100 84"><use href="#camel" style="--cm:#153F74;--cr:#c8372d"/></svg>reCAMELLO<small>Seguridad de Oriente</small></span>
+      </div>
+      <p class="vstat" id="capS" aria-live="polite"></p>
+    </div>
+
+    <div class="pane" id="paneB" hidden>
+      <h2 id="vT2">Verificación facial</h2>
+      <p>Centra la cara en el óvalo y mira a la cámara. Sin corona también vale.</p>
+      <div class="cam" id="cam" aria-hidden="true">
+        <svg class="foto" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice">
+          <defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b86c0"/><stop offset="1" stop-color="#c9d9ee"/></linearGradient></defs>
+          <rect width="120" height="160" fill="url(#fg)"/>
+          <path d="M8 160 C12 124 36 110 60 110 C84 110 108 124 112 160Z" fill="#0c2448"/>
+          <path d="M44 112 L60 134 L76 112" fill="none" stroke="#f2c45a" stroke-width="3"/>
+          <circle cx="60" cy="80" r="24" fill="#0c2448"/>
+          <path d="M40 60 L38 40 L49 49 L60 34 L71 49 L82 40 L80 60Z" fill="#f2c45a"/>
+          <rect x="40" y="58" width="40" height="6" rx="1" fill="#e0a92e"/>
+          <path d="M94 34 L96 41 L103 43 L96 45 L94 52 L92 45 L85 43 L92 41Z" fill="#fff"/>
+        </svg>
+        <img class="selfie" id="selfie" alt="">
+        <video class="vid" id="vid" playsinline muted autoplay></video>
+        <canvas class="snapc" id="snapc" width="0" height="0"></canvas>
+        <i class="oval"></i>
+        <svg class="mesh" id="mesh" viewBox="0 0 120 160"></svg>
+        <i class="scan"></i>
+        <span class="live">Cámara frontal · nocturno</span>
+        <b class="count" id="count"></b>
+        <i class="flash"></i>
+      </div>
+      <div class="ana" id="ana"><div class="bar"><i id="anaBar"></i></div><ul id="anaL"></ul></div>
+      <p class="vstat" id="camS" aria-live="polite"></p>
+      <button type="button" class="btn" id="shoot">Hacer selfie</button>
+      <button type="button" class="btn" id="vgo" hidden>Continuar</button>
+      <input type="file" id="snap" class="vh" accept="image/*" capture="user" tabindex="-1" aria-hidden="true">
+    </div>
+  </div>
+</div>
+
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const body = document.body, main = $('main'), env = $('#env'), form = $('#pass'), pw = $('#pw'), pwL = $('#pwL');
+  const msg = $('#msg'), hint = $('#hint'), title = $('#cT'), intro = $('#intro'), cta = $('#cta');
+  const chk = $('#chk'), capS = $('#capS'), paneA = $('#paneA'), paneB = $('#paneB'), veri = $('#veri');
+  const cam = $('#cam'), camS = $('#camS'), shoot = $('#shoot'), vgo = $('#vgo');
+  const ana = $('#ana'), anaBar = $('#anaBar'), anaL = $('#anaL'), count = $('#count');
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Temporizadores de las secuencias: se guardan para poder cancelarlos todos al reiniciar
+  const T = new Set();
+  const later = (fn, ms) => { const id = setTimeout(() => { T.delete(id); fn(); }, ms); T.add(id); };
+  const clearAll = () => { T.forEach(clearTimeout); T.clear(); };
+
+  // Estrellas con semilla fija: el cielo sale siempre igual
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('span');
+    s.style.cssText = `left:${(rnd() * 100).toFixed(2)}%;top:${(rnd() * 78).toFixed(2)}%;` +
+      `--s:${(1 + rnd() * 1.8).toFixed(1)}px;--t:${(2 + rnd() * 3).toFixed(1)}s;--d:${(-rnd() * 5).toFixed(1)}s`;
+    frag.appendChild(s);
+  }
+  $('#stars').appendChild(frag);
+
+  // Puntos de "detección facial" del selfie (contorno, cejas, ojos, nariz y boca)
+  const pts = [];
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; pts.push([60 + 28 * Math.cos(a), 76 + 38 * Math.sin(a)]); }
+  pts.push([44, 60], [50, 58], [70, 58], [76, 60], [45, 67], [51, 67], [69, 67], [75, 67],
+    [60, 70], [60, 79], [55, 84], [65, 84], [50, 94], [55, 97], [60, 98], [65, 97], [70, 94]);
+  $('#mesh').innerHTML = pts.map(([x, y], i) =>
+    `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.5" style="animation-delay:${(-(i % 7) * .2).toFixed(1)}s"/>`).join('');
+
+  // Orden en que se "escriben" los regalos al abrir la carta
+  document.querySelectorAll('.sheet li').forEach((li, i) => li.style.setProperty('--i', i));
+
+  // ---------- 0. Intro ----------
+  const lines = [...intro.querySelectorAll('p')];
+  const showAll = () => { clearAll(); lines.forEach(p => p.classList.add('on')); cta.classList.add('on'); };
+  function startIntro() {
+    clearAll();
+    body.className = 'is-intro';
+    lines.forEach(p => p.classList.remove('on'));
+    cta.classList.remove('on');
+    if (RM.matches) return showAll();
+    lines.forEach((p, i) => later(() => p.classList.add('on'), 400 + i * 1500));
+    later(() => cta.classList.add('on'), 400 + lines.length * 1500);
+  }
+  intro.addEventListener('click', e => { if (!e.target.closest('#cta')) showAll(); });   // un toque acelera el tráiler
+  cta.addEventListener('click', () => { clearAll(); body.className = ''; setStep(1); pw.focus(); });
+
+  // ---------- 1. Contraseñas ----------
+  // Normaliza la respuesta: minúsculas, sin tildes ni signos, sin artículo delante
+  const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(el|la|los|las|un|una) /, '');
+
+  const STEPS = {
+    1: {
+      ok: ['primavera'], label: 'Contraseña 1 de 2',
+      hints: ['Pista: «Más guapo que un sol de…»', 'Pista: «Más guapo que un sol de…» Es la estación de las flores.', 'Pista definitiva: prima… vera.'],
+      special: [[/^(verano|invierno|otono)$/, 'Casi: te has equivocado de estación.'],
+                [/^(julio|agosto)$/, 'Ese sol quema demasiado. Prueba con otra época.']]
+    },
+    2: {
+      ok: ['capuchinos', 'capuchino'], label: 'Contraseña 2 de 2',
+      hints: ['Pista: «Bendito Dios y la Pastora de…»', 'Pista: «Bendito Dios y la Pastora de…» Como el café, pero en plural.', 'Pista definitiva: capu… chinos.'],
+      special: [[/^cafe/, 'Caliente, caliente… como el café. Pero no.'],
+                [/^(macarena|triana|esperanza)$/, 'Bonita también, pero no es esa.']]
+    }
+  };
+  const COMMON = [[/^(contrasena|password|1234|123456)$/, 'Muy gracioso. Prueba otra vez.'],
+                  [/^carbon( dulce)?$/, 'Ni se te ocurra. Me he portado bien.']];
+  const GENERIC = ['Contraseña incorrecta. Un paje ha tomado nota.',
+                   'Tampoco. Los camellos se empiezan a impacientar.',
+                   'Mmm, no. ¿Seguro que no eres un paje con disfraz?'];
+  let step = 1, fails = 0, busy = false;
+
+  function setStep(n) {
+    step = n; fails = 0;
+    pwL.textContent = STEPS[n].label;
+    hint.textContent = STEPS[n].hints[0];
+    pw.value = '';
+  }
+  function say(t) {
+    msg.classList.remove('pop');
+    void msg.offsetWidth;            // reinicia la animación
+    msg.textContent = t;
+    msg.classList.add('pop');
+  }
+  function nope() {
+    env.classList.remove('no');
+    void env.offsetWidth;
+    env.classList.add('no');
+  }
+  env.addEventListener('animationend', e => { if (e.target === env) env.classList.remove('no'); });
+
+  // Borde inferior de lo que realmente se ve (con teclado abierto en el móvil es menos que innerHeight)
+  const vpBottom = () => { const vv = window.visualViewport; return vv ? vv.offsetTop + vv.height : innerHeight; };
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (busy) return;
+    const S = STEPS[step], v = norm(pw.value);
+    if (S.ok.includes(v) || S.ok.includes(v.split(' ').pop())) return step === 1 ? firstOk() : abrir();
+    if (!v) { say('Sin contraseña no hay carta, Majestad.'); nope(); pw.focus(); return; }
+    fails++;
+    const sp = [...S.special, ...COMMON].find(([re]) => re.test(v));
+    say(sp ? sp[1] : GENERIC[(fails - 1) % GENERIC.length]);
+    hint.textContent = S.hints[fails >= 4 ? 2 : fails >= 2 ? 1 : 0];   // la pista se vuelve más descarada
+    nope();
+    pw.select();
+    const over = msg.getBoundingClientRect().bottom - vpBottom() + 8;
+    if (over > 0) window.scrollBy(0, over);
+  });
+
+  // Primera contraseña acertada: el lacre brilla y salta la verificación
+  function firstOk() {
+    busy = true;
+    say('¡Correcta! Pero esto no acaba aquí…');
+    pw.blur();
+    env.classList.remove('half');
+    void env.offsetWidth;
+    env.classList.add('half');
+    later(openVeri, RM.matches ? 300 : 1200);
+  }
+
+  // ---------- 2. Verificación ----------
+  let capDone = false, shooting = false, ac = null, photoURL = '';
+  const snap = $('#snap'), selfieImg = $('#selfie'), vid = $('#vid'), snapc = $('#snapc'), liveLbl = cam.querySelector('.live');
+  let stream = null, camTok = 0;
+  const touch = matchMedia('(pointer: coarse)').matches;   // móvil o tableta: se usa la cámara del propio teléfono
+
+  function resetVeri() {
+    capDone = shooting = false;
+    chk.className = 'chk';
+    chk.setAttribute('aria-checked', 'false');
+    capS.textContent = '';
+    paneA.hidden = false;
+    paneB.hidden = true;
+    veri.setAttribute('aria-labelledby', 'vT');
+    cam.className = 'cam';
+    ana.classList.remove('on');
+    anaBar.style.width = '0';
+    anaL.textContent = '';
+    count.textContent = '';
+    camS.textContent = '';
+    shoot.hidden = false;
+    shoot.removeAttribute('aria-disabled');
+    vgo.hidden = true;
+    snap.value = '';
+    camTok++;
+    stopCam();
+    snapc.width = snapc.height = 0;
+    liveLbl.textContent = 'Cámara frontal · nocturno';
+    selfieImg.removeAttribute('src');
+    if (photoURL) { URL.revokeObjectURL(photoURL); photoURL = ''; }
+  }
+  function openVeri() {
+    resetVeri();
+    body.classList.add('is-check');
+    main.inert = true;                 // el resto de la página no recibe foco mientras tanto
+    chk.focus();
+  }
+  function closeVeri() {
+    stopCam();
+    body.classList.remove('is-check');
+    main.inert = false;
+  }
+
+  // Captcha: el "no soy un paje" pasa, pero resulta sospechoso y pide selfie
+  chk.addEventListener('click', () => {
+    if (capDone) return;
+    capDone = true;
+    chk.classList.add('spin');
+    chk.setAttribute('aria-checked', 'mixed');
+    later(() => {
+      chk.classList.replace('spin', 'ok');
+      chk.setAttribute('aria-checked', 'true');
+      capS.textContent = 'Mmm… comportamiento sospechoso. Hace falta una verificación facial.';
+      later(toSelfie, RM.matches ? 900 : 2000);
+    }, 1300);
+  });
+
+  function toSelfie() {
+    paneA.hidden = true;
+    paneB.hidden = false;
+    veri.setAttribute('aria-labelledby', 'vT2');
+    camS.textContent = 'Buscando cara…';
+    shoot.focus();
+    startCam();
+    later(() => { if (!shooting) { cam.classList.add('found'); camS.textContent = 'Cara detectada. Cuando quieras.'; } }, 1600);
+  }
+
+  // Sonido de obturador sintetizado (si el navegador lo permite)
+  function shutter() {
+    try {
+      const n = ac.sampleRate * .12 | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+      const s = ac.createBufferSource(), g = ac.createGain();
+      g.gain.value = .35;
+      s.buffer = b;
+      s.connect(g).connect(ac.destination);
+      s.start();
+    } catch (e) { /* sin sonido */ }
+  }
+
+  const CHECKS = ['Cara detectada', 'Mirada de Rey Mago', 'Nivel de realeza: 99,7 %'];
+  const initAudio = () => {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { ac = null; }
+  };
+
+  // Cámara en directo dentro del óvalo, si el navegador la permite (el visor de claude.ai la bloquea)
+  async function startCam() {
+    const tok = camTok;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 960 } }, audio: false });
+      if (tok !== camTok || shooting) { s.getTracks().forEach(t => t.stop()); return; }   // ya no hace falta
+      stream = s;
+      vid.srcObject = s;
+      vid.play().catch(() => {});                       // con autoplay + muted ya arranca; esto es por si acaso
+      cam.classList.add('streaming');
+      liveLbl.textContent = 'Cámara frontal';
+    } catch (e) { /* sin permiso o no disponible: se queda la vista simulada */ }
+  }
+  function stopCam() {
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    vid.srcObject = null;
+    cam.classList.remove('streaming');
+  }
+
+  shoot.addEventListener('click', () => {
+    if (shooting || shoot.getAttribute('aria-disabled') === 'true') return;
+    initAudio();
+    if (stream) return cuentaAtras(congelar);        // 1) cámara en directo: foto del óvalo
+    if (touch) return camaraMovil();                  // 2) móvil: cámara del teléfono
+    cuentaAtras(revelar);                             // 3) foto simulada
+  });
+
+  function cuentaAtras(fin) {
+    shooting = true;
+    cam.classList.add('found');
+    camS.textContent = 'No te muevas…';
+    [3, 2, 1].forEach((n, i) => later(() => { count.textContent = n; }, i * 700));
+    later(() => { count.textContent = ''; fin(); }, 2100);
+  }
+
+  // Congela el fotograma en el lienzo y apaga la cámara
+  function congelar() {
+    const live = stream && vid.videoWidth;
+    if (live) {
+      snapc.width = vid.videoWidth;
+      snapc.height = vid.videoHeight;
+      snapc.getContext('2d').drawImage(vid, 0, 0);
+    }
+    const keep = !!live;
+    stopCam();
+    if (keep) cam.classList.add('streaming');               // mantiene visible el fotograma congelado
+    revelar();
+  }
+
+  // Abre la cámara del teléfono; si el visor no la abre en poco más de un segundo, sigue con la simulada
+  function camaraMovil() {
+    let abierta = false;
+    const marca = () => { abierta = true; };
+    window.addEventListener('blur', marca, { once: true });
+    document.addEventListener('visibilitychange', marca, { once: true });
+    snap.value = '';
+    try { snap.click(); } catch (e) { /* sin selector */ }
+    later(() => {
+      window.removeEventListener('blur', marca);
+      document.removeEventListener('visibilitychange', marca);
+      if (!abierta && !shooting) cuentaAtras(revelar);
+    }, 1200);
+  }
+  snap.addEventListener('cancel', () => { if (!shooting) cuentaAtras(revelar); });
+
+  // La foto del móvil solo se muestra aquí: no se guarda ni se envía a ningún sitio
+  snap.addEventListener('change', () => {
+    const f = snap.files && snap.files[0];
+    if (!f || shooting) return;
+    shooting = true;
+    if (photoURL) URL.revokeObjectURL(photoURL);
+    photoURL = URL.createObjectURL(f);
+    selfieImg.onerror = () => cam.classList.remove('real');   // si no se puede mostrar, queda la silueta
+    selfieImg.src = photoURL;
+    cam.classList.add('real', 'found');
+    initAudio();
+    revelar();
+  });
+
+  // Flash, sonido y análisis de broma sobre la foto
+  function revelar() {
+    shoot.setAttribute('aria-disabled', 'true');
+    cam.classList.add('shot', 'flashing');
+    if (ac) shutter();
+    camS.textContent = 'Analizando rasgos…';
+    ana.classList.add('on');
+    void ana.offsetWidth;              // para que la barra se anime desde 0
+    anaBar.style.width = '100%';
+    CHECKS.forEach((t, i) => later(() => {
+      const li = document.createElement('li');
+      li.textContent = '✓ ' + t;
+      anaL.appendChild(li);
+    }, 500 + i * 600));
+    later(() => {
+      cam.classList.add('done');
+      camS.textContent = 'Identidad verificada. ¡Qué fotón, Majestad!';
+      shoot.hidden = true;
+      vgo.hidden = false;
+      vgo.focus();
+    }, 700 + CHECKS.length * 600);
+  }
+
+  vgo.addEventListener('click', () => {
+    closeVeri();
+    setStep(2);
+    busy = false;
+    say('Última prueba, Majestad: la segunda contraseña.');
+    pw.focus();
+  });
+
+  // ---------- Apertura del sobre ----------
+  function abrir() {
+    busy = true;
+    say('¡Acceso concedido, Majestad!');
+    pw.blur();
+    const fast = RM.matches;
+    // Encuadra el sobre dejando sitio arriba para la solapa y la carta que sube
+    const r = env.getBoundingClientRect();
+    const top = Math.max(r.height * .6, (innerHeight - r.height) / 2);
+    window.scrollBy(0, r.top - top);
+    body.classList.add('opening');
+    if (!fast) later(chispas, 1050);
+    later(() => {
+      body.classList.add('open');
+      body.classList.remove('opening');
+      window.scrollTo(0, 0);
+      title.focus({ preventScroll: true });
+      busy = false;
+    }, fast ? 80 : 2400);
+  }
+
+  // Destellos dorados al salir la carta del sobre
+  function chispas() {
+    for (let i = 0; i < 26; i++) {
+      const s = document.createElement('span');
+      const a = rnd() * Math.PI * 2, r = 140 + rnd() * 120;
+      s.className = 'spark';
+      s.style.cssText = `--x:${(Math.cos(a) * r).toFixed(0)}px;--y:${(Math.sin(a) * r * .8 - 40).toFixed(0)}px;` +
+        `animation-delay:${(rnd() * .15).toFixed(2)}s;background:${i % 3 ? '#f2c45a' : '#fff6dc'}`;
+      env.appendChild(s);
+      setTimeout(() => s.remove(), 1400);
+    }
+  }
+
+  // Volver a cerrar el sobre: vuelve a empezar desde la intro (para enseñársela a otro Rey)
+  $('#again').addEventListener('click', () => {
+    closeVeri();
+    resetVeri();
+    env.classList.remove('half', 'no');
+    msg.textContent = '';
+    busy = false;
+    setStep(1);
+    window.scrollTo(0, 0);
+    startIntro();
+    intro.focus({ preventScroll: true });
+  });
+
+  startIntro();
+}
+</script>
+</body>
+</html>
